@@ -1,0 +1,20 @@
+{
+  "name": "Multimágico de Megan",
+  "short_name": "Multimágico",
+  "start_url": "MULTIMÁGICO_DE_MEGAN.html",
+  "display": "standalone",
+  "background_color": "#6dd5ed",
+  "theme_color": "#2193b0",
+  "icons": [
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

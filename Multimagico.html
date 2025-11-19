@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multimágico de Megan</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #6dd5ed, #2193b0);
+      margin: 0;
+      padding: 10px;
+      text-align: center;
+      overflow-x: hidden;
+    }
+    
+    /* ✅ ESTILO PANTALLA DE BIENVENIDA */
+    #welcomeScreen {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(to bottom, #6dd5ed, #2193b0);
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    
+    #welcomeTitle {
+      font-size: 3em;
+      margin-bottom: 20px;
+      color: white;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      animation: fadeInUp 1.5s ease;
+    }
+    
+    #welcomeSubtitle {
+      font-size: 1.5em;
+      margin-bottom: 30px;
+      animation: fadeInUp 1.5s ease 0.3s both;
+    }
+    
+    #startButton {
+      background: #ff9a3d;
+      border: none;
+      color: white;
+      padding: 15px 30px;
+      margin: 20px;
+      border-radius: 50px;
+      font-size: 1.4em;
+      cursor: pointer;
+      animation: bounce 2s infinite 2s;
+    }
+    
+    .screen {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 15px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      display: none;
+    }
+    
+    #langScreen, #menu, #game, #diplomaScreen, #nameScreen { display: none; }
+    
+    button {
+      background: #ff9a3d;
+      border: none;
+      color: white;
+      padding: 12px 20px;
+      margin: 8px;
+      border-radius: 50px;
+      font-size: 1.2em;
+      cursor: pointer;
+    }
+    
+    /* ✅ Botón global de música */
+    #musicToggleBtn {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #5d4a7d;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.2em;
+      cursor: pointer;
+      z-index: 1000;
+      display: none; /* Se mostrará tras elegir idioma */
+    }
+    
+    input {
+      font-size: 1.8em;
+      padding: 10px;
+      width: 160px;
+      text-align: center;
+      border: 3px solid #3498db;
+      border-radius: 12px;
+      margin: 12px 0;
+    }
+    
+    #gameContent {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    #resultsPanel {
+      flex: 1;
+      min-width: 200px;
+      max-width: 250px;
+      background: #f0f8ff;
+      padding: 12px;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 1.1em;
+      max-height: 300px;
+      overflow-y: auto;
+      align-self: flex-start;
+    }
+    
+    #mainGame {
+      flex: 2;
+      min-width: 250px;
+      text-align: center;
+    }
+    
+    #fb {
+      color: #560bad;
+      font-weight: bold;
+      margin: 12px 0;
+      font-size: 1.2em;
+      min-height: 24px;
+    }
+    
+    #diploma {
+      width: 90%;
+      max-width: 500px;
+      margin: 20px auto;
+      padding: 30px;
+      background: #fff9c4;
+      border: 10px solid #ffd54f;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      font-family: 'Georgia', serif;
+    }
+    #diploma h1 {
+      color: #e65100;
+      font-size: 1.8em;
+      margin: 0 0 15px;
+    }
+    #diploma h2 {
+      color: #3e2723;
+      font-size: 1.5em;
+      margin: 15px 0;
+    }
+    #diploma p {
+      font-size: 1.2em;
+      margin: 10px 0;
+    }
+    #diploma .unicorn { margin: 10px 0; }
+    
+    @media print {
+      body * { display: none; }
+      #musicToggleBtn { display: none !important; }
+      #diploma {
+        display: block !important;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        margin: 0;
+        box-shadow: none;
+        border: none;
+      }
+    }
+    
+    /* ✅ ANIMACIONES */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .jump {
+      animation: jump 0.5s ease;
+    }
+    
+    @keyframes jump {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+  </style>
+</head>
+<body>
+  <!-- ✅ Botón global de música -->
+  <button id="musicToggleBtn" onclick="toggleMusic()">🔊</button>
+
+  <!-- ✅ PANTALLA DE BIENVENIDA -->
+  <div id="welcomeScreen">
+    <h1 id="welcomeTitle">✨ MULTIMÁGICO DE MEGAN ✨</h1>
+    <p id="welcomeSubtitle">Aprende las tablas de multiplicar con magia y diversión</p>
+    <img src="https://i.imgur.com/t4TnXPH.png" alt="Unicornio Mágico" style="width:120px; height:auto; margin:20px;">
+    <button id="startButton">¡Empezar a jugar!</button>
+  </div>
+
+  <!-- ✅ CONTENEDOR PRINCIPAL -->
+  <div id="mainContainer">
+    <h1 id="title">✨ MULTIMÁGICO DE MEGAN ✨</h1>
+
+    <!-- ✅ PANTALLA DE IDIOMA -->
+    <div class="screen" id="langScreen">
+      <p>¿Español o English?</p>
+      <button onclick="setLang('es')">Español 🇪🇸</button>
+      <button onclick="setLang('en')">English 🇬🇧</button>
+    </div>
+
+    <div class="screen" id="menu">
+      <p id="menuText">Elige una tabla</p>
+      <div id="tabs"></div>
+    </div>
+
+    <div class="screen" id="nameScreen">
+      <p id="namePrompt">¿Cómo te llamas?</p>
+      <input type="text" id="nameInput" maxlength="20" placeholder="Tu nombre" autofocus>
+      <br>
+      <button id="startBtn">✅ ¡Empezar!</button>
+      <button id="backNameBtn">← Volver</button>
+    </div>
+
+    <div class="screen" id="game">
+      <h2 id="tableHeader">Tabla del ?</h2>
+      <div id="gameContent">
+        <div id="resultsPanel">
+          <b id="resultsTitle">Resultados:</b>
+          <div id="resultsList"></div>
+        </div>
+        <div id="mainGame">
+          <img id="unicornImg" src="https://i.imgur.com/t4TnXPH.png" alt="Unicornio Mágico" style="width:100px; height:auto; margin:15px 0; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); transition: transform 0.3s;">
+          <div id="q">?</div>
+          <input type="number" id="a" autofocus>
+          <br>
+          <button id="submitBtn">✅ ¡Listo!</button>
+          <button id="backGameBtn">← Menú</button>
+          <div id="fb"></div>
+          <div id="stars">⭐⭐⭐</div>
+          <p><span id="scoreLabelText">Puntos:</span> <span id="score">0</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="diplomaScreen">
+      <div id="diploma">
+        <img src="https://i.imgur.com/t4TnXPH.png" alt="Unicornio Mágico" style="width:120px; height:auto; margin:10px 0; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));">
+        <h1 id="diplomaTitle">DIPLOMA DE HONOR</h1>
+        <p id="diplomaText1">Se otorga a</p>
+        <h2 id="childName">¡Felicidades!</h2>
+        <p id="diplomaText2">por haber dominado la</p>
+        <h2 id="completedTable">Tabla del ?</h2>
+        <p id="diplomaDate">Fecha: <span id="date"></span></p>
+        <p><strong id="diplomaSignature">MULTIMÁGICO DE MEGAN</strong></p>
+      </div>
+      <button onclick="printDiploma()">🖨️ Imprimir Diploma</button>
+      <button onclick="backToMenuFromDiploma()">← Volver al menú</button>
+    </div>
+  </div>
+
+  <!-- ✅ AUDIO OCULTO -->
+  <audio id="bgMusic" loop preload="none">
+    <!-- ✅ Música local -->
+    <source src="musica.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+  </audio>
+
+  <script>
+    // ✅ Base de nombres comunes con género
+    const NAMES_DB = {
+      es: {
+        male: ['luis', 'carlos', 'juan', 'pablo', 'miguel', 'david', 'javier', 'fernando', 'diego', 'santiago', 'mateo', 'alex', 'andrés', 'josé', 'manuel', 'rubén', 'raúl', 'alberto', 'sergio', 'ismael'],
+        female: ['maría', 'ana', 'laura', 'sofía', 'lucía', 'valeria', 'camila', 'emilia', 'isabella', 'valentina', 'mariana', 'carla', 'daniela', 'elena', 'clara', 'luna', 'julia', 'nerea', 'irene', 'paula']
+      },
+      en: {
+        male: ['john', 'michael', 'david', 'james', 'robert', 'william', 'charles', 'joseph', 'thomas', 'chris', 'daniel', 'matthew', 'anthony', 'mark', 'paul', 'steven', 'andrew', 'joshua', 'ryan', 'adam'],
+        female: ['mary', 'patricia', 'jennifer', 'linda', 'elizabeth', 'barbara', 'susan', 'jessica', 'sarah', 'karen', 'nancy', 'lisa', 'betty', 'helen', 'sandra', 'donna', 'carol', 'ruth', 'sharon', 'michelle']
+      }
+    };
+
+    // ✅ Números en palabras (hasta 12)
+    const NUMBERS_ES = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"];
+    const NUMBERS_EN = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+    const TEXTS = {
+      es: {
+        title: "✨ MULTIMÁGICO DE MEGAN ✨",
+        menuText: "¡Elige una tabla para practicar!",
+        tablePrefix: "Tabla del",
+        resultsTitle: "Resultados:",
+        correct: "¡Correcto! 🎉",
+        almost: "Casi... Era",
+        done: "¡Felicidades!",
+        mastered: "¡Dominas la tabla del",
+        end: "!",
+        diplomaTitle: "DIPLOMA DE HONOR",
+        diplomaText1: "Se otorga a",
+        diplomaText2: "por haber dominado la",
+        scoreLabel: "Puntos:",
+        voiceHello: "¡Hola",
+        voicePractice: "Vamos a practicar la tabla del",
+        voiceTimes: "por",
+        namePrompt: "¿Cómo te llamas?",
+        startButton: "✅ ¡Empezar!",
+        backButton: "← Volver",
+        submitButton: "✅ ¡Listo!",
+        menuButton: "← Menú",
+        voiceTable: "Tabla del",
+        voiceTimes: "por",
+        voiceCorrect: "¡Correcto!",
+        voiceAlmost: "Casi... Era",
+        voiceCompleted: "¡Felicidades! Has dominado la tabla del"
+      },
+      en: {
+        title: "✨ MULTIMAGIC BY MEGAN ✨",
+        menuText: "Choose a multiplication table!",
+        tablePrefix: "Table of",
+        resultsTitle: "Results:",
+        correct: "Correct! 🎉",
+        almost: "Almost... It was",
+        done: "Congratulations!",
+        mastered: "You mastered the",
+        end: " table!",
+        diplomaTitle: "CERTIFICATE OF ACHIEVEMENT",
+        diplomaText1: "Awarded to",
+        diplomaText2: "for mastering the",
+        scoreLabel: "Points:",
+        voiceHello: "Hello",
+        voicePractice: "Let's practice the table of",
+        voiceTimes: "times",
+        namePrompt: "What's your name?",
+        startButton: "✅ Start!",
+        backButton: "← Back",
+        submitButton: "✅ Got it!",
+        menuButton: "← Menu",
+        voiceTable: "Table of",
+        voiceTimes: "times",
+        voiceCorrect: "Correct!",
+        voiceAlmost: "Almost... It was",
+        voiceCompleted: "Congratulations! You mastered the table of"
+      }
+    };
+
+    let LANG = null;
+    let TABLE = 0;
+    let FACTOR = 1;
+    let SCORE = 0;
+    let RESULTS = {};
+    let CHILD_NAME = "";
+    let audioCtx = null;
+    let audioReady = false;
+    let musicEnabled = false;
+
+    // ✅ Detectar género por nombre
+    function detectGenderByName(name) {
+      const lowerName = name.trim().toLowerCase();
+      const db = NAMES_DB[LANG] || NAMES_DB.es;
+      if (db.male.includes(lowerName)) return 'male';
+      if (db.female.includes(lowerName)) return 'female';
+      return null; // Desconocido
+    }
+
+    // ✅ Función de hablar con voz femenina infantil
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = LANG === 'es' ? 'es-ES' : 'en-US';
+        setTimeout(() => {
+          const voices = speechSynthesis.getVoices();
+          let childVoice = null;
+
+          if (LANG === 'es') {
+            childVoice = voices.find(v => 
+              v.lang.includes('es-') && (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('laura') || v.name.toLowerCase().includes('maria') || v.name.toLowerCase().includes('lucia') || v.name.toLowerCase().includes('niña'))
+            );
+          } else if (LANG === 'en') {
+            childVoice = voices.find(v => 
+              v.lang.includes('en-') && (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('samantha') || v.name.toLowerCase().includes('karen') || v.name.toLowerCase().includes('girl') || v.name.toLowerCase().includes('young'))
+            );
+          }
+
+          if (childVoice) {
+            utterance.voice = childVoice;
+          }
+          utterance.rate = 0.9;
+          utterance.pitch = 1.2; // Más dulce
+          speechSynthesis.speak(utterance);
+        }, 100);
+      }
+    }
+
+    function numberToWord(num) {
+      if (num >= 0 && num <= 12) {
+        return LANG === 'es' ? NUMBERS_ES[num] : NUMBERS_EN[num];
+      }
+      return num.toString();
+    }
+
+    // ✅ Mostrar pantalla de bienvenida
+    window.onload = () => {
+      setTimeout(() => {
+        document.getElementById('welcomeScreen').style.display = 'flex';
+      }, 500);
+    };
+
+    // ✅ Evento para ir a idiomas
+    document.getElementById('startButton').addEventListener('click', () => {
+      document.getElementById('welcomeScreen').style.display = 'none';
+      document.getElementById('langScreen').style.display = 'block';
+      // ✅ Mostrar botón de música tras elegir idioma
+      setTimeout(() => {
+        document.getElementById('musicToggleBtn').style.display = 'block';
+      }, 500);
+    });
+
+    function setLang(lang) {
+      LANG = lang;
+      const T = TEXTS[LANG];
+      document.getElementById('title').textContent = T.title;
+      document.getElementById('menuText').textContent = T.menuText;
+      document.getElementById('langScreen').style.display = 'none';
+      document.getElementById('menu').style.display = 'block';
+      
+      const container = document.getElementById('tabs');
+      container.innerHTML = '';
+      const tables = [2,3,4,5,6,7,8,9,10,11,12];
+      for (let i of tables) {
+        const btn = document.createElement('button');
+        btn.textContent = `${T.tablePrefix} ${i}`;
+        btn.addEventListener('click', () => showNameScreen(i));
+        container.appendChild(btn);
+      }
+
+      const now = new Date();
+      document.getElementById('date').textContent = now.toLocaleDateString(LANG === 'es' ? 'es-ES' : 'en-US');
+
+      initAudio();
+    }
+
+    function initAudio() {
+      if (audioReady) return;
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioReady = true;
+      } catch (e) {
+        audioReady = false;
+      }
+    }
+
+    // ✅ Función para activar/desactivar música
+    function toggleMusic() {
+      const bgMusic = document.getElementById('bgMusic');
+      if (!musicEnabled) {
+        bgMusic.volume = 0.25;
+        bgMusic.play()
+          .then(() => {
+            musicEnabled = true;
+            document.getElementById('musicToggleBtn').textContent = '🔇';
+            console.log("🎵 Música activada");
+          })
+          .catch(e => {
+            console.log("🔇 No se pudo reproducir música:", e);
+            alert("Por favor, haz clic en otro botón para activar la música.");
+          });
+      } else {
+        bgMusic.pause();
+        musicEnabled = false;
+        document.getElementById('musicToggleBtn').textContent = '🔊';
+        console.log("🔇 Música desactivada");
+      }
+    }
+
+    function playCorrect() {
+      if (!audioReady) return;
+      const notes = [659.25, 783.99, 1046.50];
+      let t = audioCtx.currentTime;
+      notes.forEach(freq => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.25, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(t);
+        o.stop(t + 0.3);
+        t += 0.15;
+      });
+
+      const unicorn = document.getElementById('unicornImg');
+      unicorn.classList.remove('jump');
+      void unicorn.offsetWidth; // Trigger reflow
+      unicorn.classList.add('jump');
+    }
+
+    function playWrong() {
+      if (!audioReady) return;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(220, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + 0.4);
+    }
+
+    function showNameScreen(table) {
+      TABLE = table;
+      const T = TEXTS[LANG];
+      document.getElementById('namePrompt').textContent = T.namePrompt;
+      document.getElementById('startBtn').textContent = T.startButton;
+      document.getElementById('backNameBtn').textContent = T.backButton;
+      document.getElementById('menu').style.display = 'none';
+      document.getElementById('nameScreen').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('nameInput').focus();
+      }, 100);
+    }
+
+    function startGameWithTable() {
+      CHILD_NAME = document.getElementById('nameInput').value.trim() || (LANG === 'es' ? "Amig@" : "Friend");
+      CHILD_GENDER = detectGenderByName(CHILD_NAME);
+      document.getElementById('nameScreen').style.display = 'none';
+      startGame(TABLE);
+    }
+
+    function backToMenuFromName() {
+      document.getElementById('nameScreen').style.display = 'none';
+      document.getElementById('menu').style.display = 'block';
+    }
+
+    function startGame(t) {
+      TABLE = t;
+      FACTOR = 1;
+      SCORE = 0;
+      RESULTS = {};
+      
+      const T = TEXTS[LANG];
+      document.getElementById('tableHeader').textContent = `${T.tablePrefix} ${t}`;
+      document.getElementById('scoreLabelText').textContent = T.scoreLabel;
+      document.getElementById('game').style.display = 'block';
+      document.getElementById('resultsList').innerHTML = '';
+      document.getElementById('resultsTitle').textContent = T.resultsTitle;
+      document.getElementById('resultsPanel').style.display = 'block';
+      
+      speak(`${T.voiceHello}, ${CHILD_NAME}. ${T.voicePractice} ${t}.`);
+      setTimeout(nextQuestion, 1500);
+    }
+
+    function nextQuestion() {
+      const T = TEXTS[LANG];
+      if (FACTOR > 12) {
+        showDiploma();
+        return;
+      }
+      document.getElementById('q').textContent = `${TABLE} × ${FACTOR} = ?`;
+      speak(`${TABLE} ${T.voiceTimes} ${FACTOR}`);
+      
+      document.getElementById('a').value = '';
+      document.getElementById('a').style.display = 'inline';
+      document.getElementById('fb').textContent = '';
+      
+      setTimeout(() => {
+        const input = document.getElementById('a');
+        input.focus();
+        input.setSelectionRange(0, 0);
+      }, 50);
+    }
+
+    function showDiploma() {
+      const T = TEXTS[LANG];
+      document.getElementById('diplomaTitle').textContent = T.diplomaTitle;
+      document.getElementById('diplomaText1').textContent = T.diplomaText1;
+      document.getElementById('childName').textContent = CHILD_NAME;
+      document.getElementById('diplomaText2').textContent = T.diplomaText2;
+      document.getElementById('completedTable').textContent = LANG === 'es' 
+        ? `Tabla del ${TABLE}` 
+        : `Table of ${TABLE}`;
+      document.getElementById('diplomaSignature').textContent = LANG === 'es' 
+        ? "MULTIMÁGICO DE MEGAN" 
+        : "MULTIMAGIC BY MEGAN";
+      
+      const now = new Date();
+      document.getElementById('date').textContent = now.toLocaleDateString(LANG === 'es' ? 'es-ES' : 'en-US');
+      
+      document.getElementById('game').style.display = 'none';
+      document.getElementById('diplomaScreen').style.display = 'block';
+    }
+
+    function updateResultsPanel() {
+      let html = '';
+      for (let i = 1; i <= 12; i++) {
+        if (RESULTS[i] !== undefined) {
+          const symbol = RESULTS[i] ? '✅' : '❌';
+          html += `${TABLE} × ${i} = ${TABLE * i} ${symbol}<br>`;
+        }
+      }
+      document.getElementById('resultsList').innerHTML = html;
+      const el = document.getElementById('resultsList');
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function submitAnswer() {
+      const input = document.getElementById('a');
+      const value = input.value.trim();
+      if (value === '') return;
+
+      const userAnswer = parseInt(value, 10);
+      const correctAnswer = TABLE * FACTOR;
+      const T = TEXTS[LANG];
+
+      if (userAnswer === correctAnswer) {
+        SCORE += 10;
+        RESULTS[FACTOR] = true;
+        document.getElementById('fb').textContent = T.correct;
+        playCorrect();
+        speak(T.correct.replace(' 🎉', ''));
+        FACTOR++;
+        updateResultsPanel();
+        setTimeout(nextQuestion, 800);
+      } else {
+        RESULTS[FACTOR] = false;
+        const errorMsg = `${T.almost} ${correctAnswer}`;
+        document.getElementById('fb').textContent = errorMsg;
+        playWrong();
+        speak(errorMsg);
+        updateResultsPanel();
+        setTimeout(() => {
+          input.value = '';
+          input.focus();
+        }, 800);
+        return;
+      }
+
+      document.getElementById('score').textContent = SCORE;
+      document.getElementById('stars').textContent = '⭐⭐⭐';
+    }
+
+    function printDiploma() {
+      window.print();
+    }
+
+    function backToMenuFromDiploma() {
+      document.getElementById('diplomaScreen').style.display = 'none';
+      document.getElementById('menu').style.display = 'block';
+    }
+
+    function backToMenu() {
+      document.getElementById('game').style.display = 'none';
+      document.getElementById('menu').style.display = 'block';
+    }
+
+    // Event listeners
+    document.getElementById('startBtn').addEventListener('click', startGameWithTable);
+    document.getElementById('backNameBtn').addEventListener('click', backToMenuFromName);
+    document.getElementById('submitBtn').addEventListener('click', submitAnswer);
+    document.getElementById('backGameBtn').addEventListener('click', backToMenu);
+
+    document.getElementById('a').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') submitAnswer();
+    });
+
+    document.getElementById('nameInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') startGameWithTable();
+    });
+  </script>
+</body>
+</html>
