@@ -180,6 +180,8 @@
       border-radius: 20px;
       box-shadow: 0 4px 15px rgba(0,0,0,0.2);
       font-family: 'Georgia', serif;
+      position: relative;
+      z-index: 10;
     }
     #diploma h1 {
       color: #e65100;
@@ -202,6 +204,43 @@
     }
     #diploma .unicorn { margin: 10px 0; }
     
+    /* ✅ ESTILOS PARA EL CONFETI */
+    .confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+      overflow: hidden;
+    }
+    
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      opacity: 1;
+      animation: confetti-fall 5s linear forwards;
+    }
+    
+    .confetti:nth-child(5n+0) { background-color: #ff9a3d; }
+    .confetti:nth-child(5n+1) { background-color: #3498db; }
+    .confetti:nth-child(5n+2) { background-color: #ff4757; }
+    .confetti:nth-child(5n+3) { background-color: #2ecc71; }
+    .confetti:nth-child(5n+4) { background-color: #9b59b6; }
+    
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+    
     @media print {
       body * { display: none; }
       #musicToggleBtn, #exitBtn { display: none !important; }
@@ -215,6 +254,7 @@
         box-shadow: none;
         border: none;
       }
+      .confetti-container { display: none !important; }
     }
     
     /* ✅ ANIMACIONES */
@@ -236,9 +276,21 @@
       0%,100% { transform: translateY(0); }
       50% { transform: translateY(-20px); }
     }
+    
+    .celebration-glow {
+      animation: celebration-glow 2s ease-in-out infinite alternate;
+    }
+    
+    @keyframes celebration-glow {
+      from { box-shadow: 0 0 10px #ff9a3d, 0 0 20px #ff9a3d, 0 0 30px #ff9a3d; }
+      to { box-shadow: 0 0 20px #3498db, 0 0 40px #3498db, 0 0 60px #3498db; }
+    }
   </style>
 </head>
 <body>
+  <!-- ✅ Contenedor de confeti -->
+  <div id="confettiContainer" class="confetti-container"></div>
+  
   <!-- ✅ Botón global de música -->
   <button id="musicToggleBtn" onclick="toggleMusic()">🔊</button>
   
@@ -337,7 +389,7 @@
     </div>
 
     <div class="screen" id="diplomaScreen">
-      <div id="diploma">
+      <div id="diploma" class="celebration-glow">
         <img src="https://i.imgur.com/t4TnXPH.png" alt="Unicornio Mágico" style="width:120px; height:auto; margin:10px 0; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));">
         <h1 id="diplomaTitle">DIPLOMA DE HONOR</h1>
         <p id="diplomaText1">Se otorga a</p>
@@ -356,6 +408,11 @@
   <!-- ✅ AUDIO OCULTO -->
   <audio id="bgMusic" loop preload="none">
     <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+  
+  <!-- ✅ AUDIO DE FANFARRIA PARA CELEBRACIÓN -->
+  <audio id="fanfareAudio" preload="auto">
+    <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
   </audio>
 
   <script>
@@ -504,6 +561,86 @@
       es: null,
       en: null
     };
+
+    // ✅ Función para crear efectos de confeti
+    function createConfetti() {
+      const confettiContainer = document.getElementById('confettiContainer');
+      confettiContainer.innerHTML = '';
+      
+      const colors = ['#ff9a3d', '#3498db', '#ff4757', '#2ecc71', '#9b59b6', '#f1c40f', '#1abc9c', '#e74c3c'];
+      const confettiCount = 150;
+      
+      for (let i = 0; i < confettiCount; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        
+        // Posición horizontal aleatoria
+        confetti.style.left = Math.random() * 100 + 'vw';
+        
+        // Color aleatorio
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        
+        // Tamaño aleatorio
+        const size = Math.random() * 12 + 5;
+        confetti.style.width = size + 'px';
+        confetti.style.height = size + 'px';
+        
+        // Tiempo de caída aleatorio
+        confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        
+        // Retraso aleatorio
+        confetti.style.animationDelay = Math.random() * 1 + 's';
+        
+        // Forma aleatoria (redonda o cuadrada)
+        if (Math.random() > 0.5) {
+          confetti.style.borderRadius = '50%';
+        }
+        
+        confettiContainer.appendChild(confetti);
+        
+        // Eliminar el confeti después de la animación
+        setTimeout(() => {
+          if (confetti.parentNode) {
+            confetti.remove();
+          }
+        }, 7000);
+      }
+    }
+
+    // ✅ Función para reproducir fanfarria
+    function playFanfare() {
+      const fanfare = document.getElementById('fanfareAudio');
+      if (fanfare) {
+        fanfare.volume = 0.7;
+        fanfare.currentTime = 0;
+        fanfare.play().catch(e => console.log("No se pudo reproducir la fanfarria:", e));
+      }
+    }
+
+    // ✅ Función para activar celebración (confeti + fanfarria)
+    function triggerCelebration() {
+      // Reproducir fanfarria
+      playFanfare();
+      
+      // Crear confeti
+      createConfetti();
+      
+      // Agregar efecto de brillo al diploma
+      const diploma = document.getElementById('diploma');
+      diploma.classList.add('celebration-glow');
+      
+      // Crear más confeti después de un tiempo
+      setTimeout(() => {
+        createConfetti();
+      }, 1000);
+      
+      // Detener el confeti después de 5 segundos
+      setTimeout(() => {
+        const confettiContainer = document.getElementById('confettiContainer');
+        confettiContainer.innerHTML = '';
+        diploma.classList.remove('celebration-glow');
+      }, 5000);
+    }
 
     // ✅ Función para cargar voces profesionales de Microsoft (mujeres)
     function loadProfessionalVoices() {
@@ -1028,6 +1165,9 @@
       document.getElementById('game').style.display = 'none';
       document.getElementById('diplomaScreen').style.display = 'block';
       
+      // ✅ Activar celebración (confeti + fanfarria)
+      triggerCelebration();
+      
       speakGuide('diploma');
     }
 
@@ -1051,6 +1191,9 @@
       
       document.getElementById('reviewGame').style.display = 'none';
       document.getElementById('diplomaScreen').style.display = 'block';
+      
+      // ✅ Activar celebración (confeti + fanfarria)
+      triggerCelebration();
       
       speakGuide('diploma');
     }
